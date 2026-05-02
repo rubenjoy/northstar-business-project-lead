@@ -1,6 +1,6 @@
 from app import create_app
 
-# Create the app instance using the environment-aware Config
+# Create the app instance and get the repository factory
 app = create_app()
 
 if __name__ == "__main__":
