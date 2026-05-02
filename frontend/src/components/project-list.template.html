@@ -1,0 +1,53 @@
+<div class="project-list-container">
+    <section class="filters">
+        <div class="filter-group">
+            <label for="search">Search Project Name</label>
+            <input type="text" id="search" ng-model="$ctrl.filters.keyword" ng-change="$ctrl.onFilterChange()" placeholder="Enter keyword...">
+        </div>
+        <div class="filter-group">
+            <label for="area">Area</label>
+            <input type="text" id="area" ng-model="$ctrl.filters.area" ng-change="$ctrl.onFilterChange()" placeholder="Enter area...">
+        </div>
+        <div class="filter-group">
+            <label for="perPage">Projects per page</label>
+            <select id="perPage" ng-model="$ctrl.filters.per_page" ng-change="$ctrl.onFilterChange()" ng-options="n for n in [10, 20, 50, 100]">
+            </select>
+        </div>
+    </section>
+
+    <div ng-if="$ctrl.loading" class="loading">Loading projects...</div>
+    <div ng-if="!$ctrl.loading && $ctrl.projects.length === 0" class="no-results">No projects found matching your criteria.</div>
+
+    <div class="project-list" ng-if="!$ctrl.loading">
+        <div class="project-card" ng-repeat="project in $ctrl.projects">
+            <h2 class="project-name">{{project.project_name}}</h2>
+            <div class="company-name">{{project.company}}</div>
+            <p class="description">{{project.description | limitTo: 150}}{{project.description.length > 150 ? '...' : ''}}</p>
+            
+            <div class="project-details">
+                <div class="detail-row">
+                    <span class="detail-label">Area:</span>
+                    <span>{{project.area}}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Start Date:</span>
+                    <span>{{project.project_start | date:'mediumDate'}}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">End Date:</span>
+                    <span>{{project.project_end | date:'mediumDate'}}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Value:</span>
+                    <span class="project-value">£{{project.project_value | number}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="pagination" ng-if="!$ctrl.loading && $ctrl.projects.length > 0">
+        <button ng-disabled="$ctrl.filters.page === 1" ng-click="$ctrl.changePage($ctrl.filters.page - 1)">Previous</button>
+        <span>Page {{$ctrl.filters.page}}</span>
+        <button ng-disabled="$ctrl.projects.length < $ctrl.filters.per_page" ng-click="$ctrl.changePage($ctrl.filters.page + 1)">Next</button>
+    </section>
+</div>
