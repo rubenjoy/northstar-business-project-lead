@@ -12,6 +12,7 @@ class ProjectQuerySchema(Schema):
     per_page = fields.Int(required=False, validate=validate.Range(min=1, max=100))
 
 class ProjectResponseSchema(Schema):
+    project_id = fields.Str()
     project_name = fields.Str()
     project_start = fields.Str() # Keep as string for legacy compatibility
     project_end = fields.Str()
