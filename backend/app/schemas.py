@@ -19,3 +19,22 @@ class ProjectResponseSchema(Schema):
     description = fields.Str()
     project_value = fields.Int()
     area = fields.Str()
+
+class ProjectDetailSchema(Schema):
+    # More detailed schema for a single project resource
+    project_id = fields.Str()
+    project_name = fields.Str()
+    project_start = fields.Str()
+    project_end = fields.Str()
+    description = fields.Str()
+    project_value = fields.Int()
+    
+    # Nested/Method fields for relations
+    company = fields.Method("get_company_name")
+    areas = fields.Method("get_areas")
+
+    def get_company_name(self, obj):
+        return obj.company.company_name if obj.company else None
+
+    def get_areas(self, obj):
+        return [a.area for a in obj.areas]

@@ -30,3 +30,9 @@ class ProjectRepository:
             return query.limit(per_page).offset(offset).all()
         
         return query.limit(10000).all()
+
+    def get_project_by_id(self, project_id: str):
+        """
+        Fetch a single project by ID with relationships pre-loaded.
+        """
+        return self.session.query(Project).filter(Project.project_id == project_id).first()

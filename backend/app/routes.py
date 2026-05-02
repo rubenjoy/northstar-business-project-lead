@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from .schemas import ProjectQuerySchema, ProjectResponseSchema
+from .schemas import ProjectQuerySchema, ProjectResponseSchema, ProjectDetailSchema
 from .repository import ProjectRepository
 from . import db
 from marshmallow import ValidationError
@@ -27,4 +27,20 @@ def get_projects():
 
     # 3. Serialize Output to Raw Array
     response_schema = ProjectResponseSchema(many=True)
-    return jsonify(response_schema.dump(projects)), 200
+    data = response_schema.dump(projects)
+    
+    return jsonify(data), 200
+
+@bp.route('/projects/<project_id>', methods=['GET'])
+def get_project_detail(project_id):
+    """
+    Endpoint to get detailed information about a single project.
+    """
+    repo = ProjectRepository(db.session)
+    project = repo.get_project_by_id(project_id)
+
+    if not project:
+        return jsonify({"error": "Project Not Found", "message": f"No project found with ID {project_id}"}), 404
+
+    schema = ProjectDetailSchema()
+    return jsonify(schema.dump(project)), 200
