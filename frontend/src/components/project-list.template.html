@@ -19,7 +19,7 @@
     <div ng-if="!$ctrl.loading && $ctrl.projects.length === 0" class="no-results">No projects found matching your criteria.</div>
 
     <div class="project-list" ng-if="!$ctrl.loading">
-        <div class="project-card" ng-repeat="project in $ctrl.projects">
+        <div class="project-card" ng-repeat="project in $ctrl.projects track by $index">
             <h2 class="project-name">{{project.project_name}}</h2>
             <div class="company-name">{{project.company}}</div>
             <p class="description">{{project.description | limitTo: 150}}{{project.description.length > 150 ? '...' : ''}}</p>
