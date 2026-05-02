@@ -1,5 +1,4 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
 from .models import Project, ProjectAreaMap, Company
 
 class ProjectRepository:

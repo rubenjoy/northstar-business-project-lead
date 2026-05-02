@@ -1,6 +1,5 @@
 from flask import Blueprint, request, jsonify, current_app
 from .schemas import ProjectQuerySchema, ProjectResponseSchema, ProjectDetailSchema
-from .repository import ProjectRepository
 from marshmallow import ValidationError
 
 bp = Blueprint('api', __name__)
