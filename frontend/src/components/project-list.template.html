@@ -19,7 +19,7 @@
     <div ng-if="!$ctrl.loading && $ctrl.projects.length === 0" class="no-results">No projects found matching your criteria.</div>
 
     <div class="project-list" ng-if="!$ctrl.loading">
-        <div class="project-card" ng-repeat="project in $ctrl.projects track by $index">
+        <div class="project-card" ng-repeat="project in $ctrl.projects track by project.project_id" ng-click="$ctrl.selectProject(project.project_id)">
             <h2 class="project-name">{{project.project_name}}</h2>
             <div class="company-name">{{project.company}}</div>
             <p class="description">{{project.description | limitTo: 150}}{{project.description.length > 150 ? '...' : ''}}</p>
@@ -30,16 +30,45 @@
                     <span>{{project.area}}</span>
                 </div>
                 <div class="detail-row">
-                    <span class="detail-label">Start Date:</span>
-                    <span>{{project.project_start | date:'mediumDate'}}</span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">End Date:</span>
-                    <span>{{project.project_end | date:'mediumDate'}}</span>
-                </div>
-                <div class="detail-row">
                     <span class="detail-label">Value:</span>
                     <span class="project-value">£{{project.project_value | number}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Detail Modal -->
+    <div class="modal-overlay" ng-if="$ctrl.selectedProject || $ctrl.loadingDetail" ng-click="$ctrl.closeDetail()">
+        <div class="modal-content" ng-click="$event.stopPropagation()">
+            <button class="close-button" ng-click="$ctrl.closeDetail()">&times;</button>
+            
+            <div ng-if="$ctrl.loadingDetail">Loading details...</div>
+            
+            <div ng-if="$ctrl.selectedProject && !$ctrl.loadingDetail">
+                <h2 class="project-name">{{$ctrl.selectedProject.project_name}}</h2>
+                <div class="company-name">{{$ctrl.selectedProject.company}}</div>
+                
+                <div class="modal-body">
+                    <p class="full-description">{{$ctrl.selectedProject.description}}</p>
+                    
+                    <div class="project-details-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Area:</span>
+                            <span>{{$ctrl.selectedProject.area}}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Start Date:</span>
+                            <span>{{$ctrl.selectedProject.project_start | date:'longDate'}}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">End Date:</span>
+                            <span>{{$ctrl.selectedProject.project_end | date:'longDate'}}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Value:</span>
+                            <span class="project-value">£{{$ctrl.selectedProject.project_value | number}}</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

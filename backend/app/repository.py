@@ -9,6 +9,7 @@ class ProjectRepository:
     def get_projects(self, area=None, keyword=None, page=None, per_page=None):
         # Base query joining projects with companies and area map
         query = self.session.query(
+            Project.project_id,
             Project.project_name,
             Project.project_start,
             Project.project_end,

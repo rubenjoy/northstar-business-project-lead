@@ -16,4 +16,8 @@ export class ProjectService {
         
         return this.$http.get(this.apiUrl, { params: cleanParams });
     }
+
+    getProjectById(id: string): IHttpPromise<Project> {
+        return this.$http.get(`${this.apiUrl}/${id}`);
+    }
 }
