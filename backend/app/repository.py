@@ -5,8 +5,8 @@ class ProjectRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def get_projects(self, area=None, keyword=None, page=None, per_page=None):
-        # Base query joining projects with companies and area map
+    def _build_project_query(self, area=None, keyword=None):
+        """Private helper to centralize join and filter logic."""
         query = self.session.query(
             Project.project_id,
             Project.project_name,
@@ -24,16 +24,20 @@ class ProjectRepository:
 
         if keyword:
             query = query.filter(Project.project_name.ilike(f'%{keyword}%'))
+            
+        return query
 
-        # Get total count before applying limit/offset
+    def get_projects(self, area=None, keyword=None, limit=10000):
+        """Returns a flat list of projects up to the safety limit."""
+        return self._build_project_query(area, keyword).limit(limit).all()
+
+    def get_projects_paginated(self, area=None, keyword=None, page=1, per_page=20):
+        """Returns a tuple of (items, total_count) for paginated results."""
+        query = self._build_project_query(area, keyword)
         total = query.count()
-
-        # Apply default pagination if missing
-        p_page = page if page is not None else 1
-        p_per_page = per_page if per_page is not None else 20
         
-        offset = (p_page - 1) * p_per_page
-        items = query.limit(p_per_page).offset(offset).all()
+        offset = (page - 1) * per_page
+        items = query.limit(per_page).offset(offset).all()
         
         return items, total
 

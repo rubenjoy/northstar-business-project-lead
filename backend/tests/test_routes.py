@@ -107,78 +107,94 @@ def get_expected_response(items, total=None, page=1, per_page=20):
 # --- Test Cases for GET /api/projects ---
 
 def test_get_projects_no_params(client, mock_project_repository):
-    """Test fetching projects with no query parameters."""
-    mock_project_repository.get_projects.return_value = (mock_projects_list_data, 2)
+    """Test fetching projects with no query parameters returns a flat list."""
+    mock_project_repository.get_projects.return_value = mock_projects_list_data
 
     response = client.get('/api/projects')
 
     assert response.status_code == 200
-    assert response.get_json() == get_expected_response(mock_projects_list_data)
+    # Should be a flat list when no pagination params are provided
+    assert response.get_json() == mock_projects_list_data
     mock_project_repository.get_projects.assert_called_once_with(
-        area=None, keyword=None, page=1, per_page=20
+        area=None, keyword=None
     )
 
 def test_get_projects_with_area_filter(client, mock_project_repository):
-    """Test fetching projects filtered by area."""
-    filtered_data = [mock_projects_list_data[0]] # London Skybridge is in London
-    mock_project_repository.get_projects.return_value = (filtered_data, 1)
+    """Test fetching projects filtered by area with no pagination returns a flat list."""
+    filtered_data = [mock_projects_list_data[0]] 
+    mock_project_repository.get_projects.return_value = filtered_data
 
     response = client.get('/api/projects?area=London')
 
     assert response.status_code == 200
-    assert response.get_json() == get_expected_response(filtered_data, total=1)
+    assert response.get_json() == filtered_data
     mock_project_repository.get_projects.assert_called_once_with(
-        area="London", keyword=None, page=1, per_page=20
+        area="London", keyword=None
     )
 
 def test_get_projects_with_keyword_filter(client, mock_project_repository):
-    """Test fetching projects filtered by keyword."""
-    filtered_data = [mock_projects_list_data[0]] # London Skybridge matches "Skybridge"
-    mock_project_repository.get_projects.return_value = (filtered_data, 1)
+    """Test fetching projects filtered by keyword with no pagination returns a flat list."""
+    filtered_data = [mock_projects_list_data[0]]
+    mock_project_repository.get_projects.return_value = filtered_data
 
     response = client.get('/api/projects?keyword=Skybridge')
 
     assert response.status_code == 200
-    assert response.get_json() == get_expected_response(filtered_data, total=1)
+    assert response.get_json() == filtered_data
     mock_project_repository.get_projects.assert_called_once_with(
-        area=None, keyword="Skybridge", page=1, per_page=20
+        area=None, keyword="Skybridge"
     )
 
 def test_get_projects_with_pagination(client, mock_project_repository):
-    """Test fetching projects with pagination parameters."""
-    paginated_data = [mock_projects_list_data[0]] # Simulate a single page result
-    mock_project_repository.get_projects.return_value = (paginated_data, 25)
+    """Test fetching projects with pagination parameters returns metadata object."""
+    paginated_data = [mock_projects_list_data[0]] 
+    mock_project_repository.get_projects_paginated.return_value = (paginated_data, 25)
 
     response = client.get('/api/projects?page=2&per_page=10')
 
     assert response.status_code == 200
+    # Should be the metadata object when pagination params are provided
     assert response.get_json() == get_expected_response(paginated_data, total=25, page=2, per_page=10)
-    mock_project_repository.get_projects.assert_called_once_with(
+    mock_project_repository.get_projects_paginated.assert_called_once_with(
         area=None, keyword=None, page=2, per_page=10
     )
 
 def test_get_projects_return_all_no_pagination(client, mock_project_repository):
-    """Test that if no pagination params are given, all projects are returned."""
-    mock_project_repository.get_projects.return_value = (mock_projects_list_data, 2)
+    """Test that if no pagination params are given, all projects are returned as a flat list."""
+    mock_project_repository.get_projects.return_value = mock_projects_list_data
 
     response = client.get('/api/projects')
 
     assert response.status_code == 200
-    assert response.get_json() == get_expected_response(mock_projects_list_data)
+    assert response.get_json() == mock_projects_list_data
     mock_project_repository.get_projects.assert_called_once_with(
-        area=None, keyword=None, page=1, per_page=20
+        area=None, keyword=None
     )
 
 def test_get_projects_empty_results(client, mock_project_repository):
-    """Test when filters yield no projects."""
-    mock_project_repository.get_projects.return_value = ([], 0)
+    """Test when filters yield no projects with no pagination returns an empty flat list."""
+    mock_project_repository.get_projects.return_value = []
 
     response = client.get('/api/projects?area=NonExistentArea')
 
-    assert response.status_code == 200 # Expect 200 OK with empty list
-    assert response.get_json() == get_expected_response([], total=0)
+    assert response.status_code == 200
+    assert response.get_json() == []
     mock_project_repository.get_projects.assert_called_once_with(
-        area="NonExistentArea", keyword=None, page=1, per_page=20
+        area="NonExistentArea", keyword=None
+    )
+
+def test_get_projects_partial_pagination_triggers_metadata(client, mock_project_repository):
+    """Test that providing only 'per_page' triggers the paginated metadata view."""
+    paginated_data = mock_projects_list_data
+    mock_project_repository.get_projects_paginated.return_value = (paginated_data, 2)
+
+    response = client.get('/api/projects?per_page=5')
+
+    assert response.status_code == 200
+    # Default page=1 should be used
+    assert response.get_json() == get_expected_response(paginated_data, total=2, page=1, per_page=5)
+    mock_project_repository.get_projects_paginated.assert_called_once_with(
+        area=None, keyword=None, page=1, per_page=5
     )
 
 def test_get_projects_invalid_pagination_page(client, mock_project_repository):
