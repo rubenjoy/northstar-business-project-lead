@@ -5,25 +5,18 @@ A robust REST API built with Python and Flask to serve construction project data
 ## 🚀 Quick Start
 
 ### 1. Environment Setup
-Ensure you have Python 3.13+ installed.
+Ensure you have [uv](https://github.com/astral-sh/uv) installed.
 
 ```bash
-# Create a virtual environment
-python3 -m venv venv
-
-# Activate it
-source venv/bin/activate  # Linux/macOS
-# or venv\Scripts\activate  # Windows
-
-# Install dependencies
-pip install -r requirements.txt
+# Initialize and install dependencies
+uv sync
 ```
 
 ### 2. Run the Application
 The application uses a factory pattern. You can start the server using the entry point:
 
 ```bash
-python3 app/run.py
+uv run app/run.py
 ```
 The API will be available at `http://localhost:5000/api/projects`.
 

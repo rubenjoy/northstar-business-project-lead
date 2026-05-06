@@ -71,31 +71,27 @@ AI tools used here and I stand behind my code.
 
 ### Backend Python (Flask) REST API
 
- 1. ensure Python version 3.13 installed and `glenigen.db` provided
- 2. activate the virtual environment
-    ```
-	python -m venv venv
-	source venv/bin/activate
-	```
-	if you are working on containerized environment such as: docker, your may skip this step
- 3. `pip install -r requirements.txt`
- 4. set the environment variable `NORTHSTAR_DB_PATH=path/to/your/glenigan.db`
- 5. do database migration `alembic upgrade head`. NOTE: NOT implemented yet
- 6. execute `python run.py`
- 7. `curl localhost:5000/api/projects`: to test the running REST API
+ 1. ensure Python version 3.13+ and [uv](https://github.com/astral-sh/uv) installed, and `glenigen.db` provided
+ 2. Initialize and install dependencies:
+      cd backend
+      uv sync
+ 3. set the environment variable `NORTHSTAR_DB_PATH=path/to/your/glenigan.db`
+ 4. do database migration `alembic upgrade head`. NOTE: NOT implemented yet
+ 5. execute `uv run run.py`
+ 6. `curl localhost:5000/api/projects`: to test the running REST API
 
 Troubleshooting backend problem
 
  - Database Locked
    ensure the `glenigan.db` is not write-locked by any processes
  - Module Not Found
-   ensure the python dependencies installed
-   
+   ensure the python dependencies installed via `uv sync`
+
 #### Development Guide
 
- - `pip install -r requirements-dev.txt`: to install development dependencies
- - `python -m pytest -v`: to test 
- - `ruff check backend/. --fix`: lint all codes before making any commit
+ - `uv sync`: to install all dependencies (including dev)
+ - `uv run pytest`: to test 
+ - `uv run ruff check . --fix`: lint all codes before making any commit
 
 ### Frontend AngularJS 1.8 
 
