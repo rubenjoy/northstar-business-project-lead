@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 # Import Flask's test client and necessary components from the app
 from app import create_app
 from app.models import Company, Project, ProjectAreaMap
-from app.schemas import ProjectQuerySchema, ProjectResponseSchema, ProjectDetailSchema
+from app.schemas import ProjectQuerySchema, ProjectResponseSchema, ProjectDetailSchema, ProjectListResponseSchema
 # No direct import of models needed here as we mock the repository
 
 # --- Fixtures ---
@@ -88,81 +88,97 @@ def mock_project_detail_data():
 
     return project
 
+def get_expected_response(items, total=None, page=1, per_page=20):
+    """Helper to generate the expected JSON structure for list responses."""
+    total_val = total if total is not None else len(items)
+    pages = (total_val + per_page - 1) // per_page if per_page > 0 else 1
+    return {
+        "items": items,
+        "metadata": {
+            "total": total_val,
+            "pages": pages,
+            "page": page,
+            "per_page": per_page,
+            "has_next": page < pages,
+            "has_prev": page > 1
+        }
+    }
+
 # --- Test Cases for GET /api/projects ---
 
 def test_get_projects_no_params(client, mock_project_repository):
     """Test fetching projects with no query parameters."""
-    mock_project_repository.get_projects.return_value = mock_projects_list_data
+    mock_project_repository.get_projects.return_value = (mock_projects_list_data, 2)
 
     response = client.get('/api/projects')
 
     assert response.status_code == 200
-    assert response.get_json() == mock_projects_list_data
+    assert response.get_json() == get_expected_response(mock_projects_list_data)
     mock_project_repository.get_projects.assert_called_once_with(
-        area=None, keyword=None, page=None, per_page=None
+        area=None, keyword=None, page=1, per_page=20
     )
 
 def test_get_projects_with_area_filter(client, mock_project_repository):
     """Test fetching projects filtered by area."""
     filtered_data = [mock_projects_list_data[0]] # London Skybridge is in London
-    mock_project_repository.get_projects.return_value = filtered_data
+    mock_project_repository.get_projects.return_value = (filtered_data, 1)
 
     response = client.get('/api/projects?area=London')
 
     assert response.status_code == 200
-    assert response.get_json() == filtered_data
+    assert response.get_json() == get_expected_response(filtered_data, total=1)
     mock_project_repository.get_projects.assert_called_once_with(
-        area="London", keyword=None, page=None, per_page=None
+        area="London", keyword=None, page=1, per_page=20
     )
 
 def test_get_projects_with_keyword_filter(client, mock_project_repository):
     """Test fetching projects filtered by keyword."""
     filtered_data = [mock_projects_list_data[0]] # London Skybridge matches "Skybridge"
-    mock_project_repository.get_projects.return_value = filtered_data
+    mock_project_repository.get_projects.return_value = (filtered_data, 1)
 
     response = client.get('/api/projects?keyword=Skybridge')
 
     assert response.status_code == 200
-    assert response.get_json() == filtered_data
+    assert response.get_json() == get_expected_response(filtered_data, total=1)
     mock_project_repository.get_projects.assert_called_once_with(
-        area=None, keyword="Skybridge", page=None, per_page=None
+        area=None, keyword="Skybridge", page=1, per_page=20
     )
 
 def test_get_projects_with_pagination(client, mock_project_repository):
     """Test fetching projects with pagination parameters."""
     paginated_data = [mock_projects_list_data[0]] # Simulate a single page result
-    mock_project_repository.get_projects.return_value = paginated_data
+    mock_project_repository.get_projects.return_value = (paginated_data, 25)
 
     response = client.get('/api/projects?page=2&per_page=10')
 
     assert response.status_code == 200
-    assert response.get_json() == paginated_data
+    assert response.get_json() == get_expected_response(paginated_data, total=25, page=2, per_page=10)
     mock_project_repository.get_projects.assert_called_once_with(
         area=None, keyword=None, page=2, per_page=10
     )
 
 def test_get_projects_return_all_no_pagination(client, mock_project_repository):
     """Test that if no pagination params are given, all projects are returned."""
-    mock_project_repository.get_projects.return_value = mock_projects_list_data # All seeded data
+    mock_project_repository.get_projects.return_value = (mock_projects_list_data, 2)
 
     response = client.get('/api/projects')
 
     assert response.status_code == 200
-    assert response.get_json() == mock_projects_list_data
+    assert response.get_json() == get_expected_response(mock_projects_list_data)
     mock_project_repository.get_projects.assert_called_once_with(
-        area=None, keyword=None, page=None, per_page=None
+        area=None, keyword=None, page=1, per_page=20
     )
 
 def test_get_projects_empty_results(client, mock_project_repository):
     """Test when filters yield no projects."""
-    mock_project_repository.get_projects.return_value = [] # Simulate no results found
+    mock_project_repository.get_projects.return_value = ([], 0)
 
     response = client.get('/api/projects?area=NonExistentArea')
 
     assert response.status_code == 200 # Expect 200 OK with empty list
-    assert response.get_json() == []
+    assert response.get_json() == get_expected_response([], total=0)
     mock_project_repository.get_projects.assert_called_once_with(
-        area="NonExistentArea", keyword=None, page=None, per_page=None
+        area="NonExistentArea", keyword=None, page=1, per_page=20
     )
 
 def test_get_projects_invalid_pagination_page(client, mock_project_repository):

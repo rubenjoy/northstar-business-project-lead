@@ -25,11 +25,17 @@ class ProjectRepository:
         if keyword:
             query = query.filter(Project.project_name.ilike(f'%{keyword}%'))
 
-        if page is not None and per_page is not None:
-            offset = (page - 1) * per_page
-            return query.limit(per_page).offset(offset).all()
+        # Get total count before applying limit/offset
+        total = query.count()
+
+        # Apply default pagination if missing
+        p_page = page if page is not None else 1
+        p_per_page = per_page if per_page is not None else 20
         
-        return query.limit(10000).all()
+        offset = (p_page - 1) * p_per_page
+        items = query.limit(p_per_page).offset(offset).all()
+        
+        return items, total
 
     def get_project_by_id(self, project_id: str):
         """

@@ -15,3 +15,17 @@ export interface ProjectQueryParams {
     page?: number;
     per_page?: number;
 }
+
+export interface PaginationMetadata {
+    has_next: boolean;
+    has_prev: boolean;
+    page: number;
+    pages: number;
+    per_page: number;
+    total: number;
+}
+
+export interface PaginatedResponse<T> {
+    items: T[];
+    metadata: PaginationMetadata;
+}

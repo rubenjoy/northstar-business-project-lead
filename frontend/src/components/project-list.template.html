@@ -75,8 +75,8 @@
     </div>
 
     <section class="pagination" ng-if="!$ctrl.loading && $ctrl.projects.length > 0">
-        <button ng-disabled="$ctrl.filters.page === 1" ng-click="$ctrl.changePage($ctrl.filters.page - 1)">Previous</button>
-        <span>Page {{$ctrl.filters.page}}</span>
-        <button ng-disabled="$ctrl.projects.length < $ctrl.filters.per_page" ng-click="$ctrl.changePage($ctrl.filters.page + 1)">Next</button>
+        <button ng-disabled="!$ctrl.metadata.has_prev" ng-click="$ctrl.changePage($ctrl.filters.page - 1)">Previous</button>
+        <span>Page {{$ctrl.metadata.page}} of {{$ctrl.metadata.pages}}</span>
+        <button ng-disabled="!$ctrl.metadata.has_next" ng-click="$ctrl.changePage($ctrl.filters.page + 1)">Next</button>
     </section>
 </div>

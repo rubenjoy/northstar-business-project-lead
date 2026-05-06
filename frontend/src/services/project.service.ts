@@ -1,5 +1,5 @@
 import { IHttpService, IHttpPromise } from 'angular';
-import { Project, ProjectQueryParams } from '../models/types';
+import { Project, ProjectQueryParams, PaginatedResponse } from '../models/types';
 
 export class ProjectService {
     static $inject = ['$http'];
@@ -7,7 +7,7 @@ export class ProjectService {
 
     constructor(private $http: IHttpService) {}
 
-    getProjects(params: ProjectQueryParams): IHttpPromise<Project[]> {
+    getProjects(params: ProjectQueryParams): IHttpPromise<PaginatedResponse<Project>> {
         const cleanParams: any = {};
         if (params.area) cleanParams.area = params.area;
         if (params.keyword) cleanParams.keyword = params.keyword;

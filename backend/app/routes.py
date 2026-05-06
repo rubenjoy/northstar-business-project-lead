@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify, current_app
-from .schemas import ProjectQuerySchema, ProjectResponseSchema, ProjectDetailSchema
+from .schemas import ProjectQuerySchema, ProjectDetailSchema, ProjectListResponseSchema
 from marshmallow import ValidationError
 
 bp = Blueprint('api', __name__)
@@ -15,20 +15,37 @@ def get_projects():
 
     # 2. Fetch Data using Repository Factory
     project_repo_factory = current_app.project_repo_factory
-    repo = project_repo_factory() # Call factory to get repository with a new session
+    repo = project_repo_factory() # Call factory to get repository
 
-    projects_data = repo.get_projects(
+    page = params.get('page', 1)
+    per_page = params.get('per_page', 20)
+
+    items, total = repo.get_projects(
         area=params.get('area'),
         keyword=params.get('keyword'),
-        page=params.get('page'),
-        per_page=params.get('per_page')
+        page=page,
+        per_page=per_page
     )
 
-    # 3. Serialize Output to Raw Array
-    response_schema = ProjectResponseSchema(many=True)
-    data = response_schema.dump(projects_data)
+    # 3. Calculate Metadata
+    pages = (total + per_page - 1) // per_page if per_page > 0 else 1
+    metadata = {
+        "total": total,
+        "pages": pages,
+        "page": page,
+        "per_page": per_page,
+        "has_next": page < pages,
+        "has_prev": page > 1
+    }
+
+    # 4. Serialize Output
+    response_schema = ProjectListResponseSchema()
+    data = response_schema.dump({
+        "items": items,
+        "metadata": metadata
+    })
     
-    if not data:
+    if not data["items"]:
         current_app.logger.info(f"Search hit zero results for params: {params}")
 
     return jsonify(data), 200

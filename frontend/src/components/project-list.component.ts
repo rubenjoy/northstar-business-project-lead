@@ -1,11 +1,12 @@
 import { IComponentOptions, IController, ITimeoutService } from 'angular';
-import { Project, ProjectQueryParams } from '../models/types';
+import { Project, ProjectQueryParams, PaginationMetadata } from '../models/types';
 import { ProjectService } from '../services/project.service';
 import template from './project-list.template.html?raw';
 
 class ProjectListController implements IController {
     static $inject = ['ProjectService', '$timeout'];
     projects: Project[] = [];
+    metadata?: PaginationMetadata;
     selectedProject: Project | null = null;
     loading = false;
     loadingDetail = false;
@@ -32,7 +33,8 @@ class ProjectListController implements IController {
         this.projectService.getProjects(this.filters)
             .then((response) => {
                 console.log('API Response:', response.data);
-                this.projects = response.data;
+                this.projects = response.data.items;
+                this.metadata = response.data.metadata;
             })
             .catch((error) => {
                 console.error('Error loading projects:', error);
