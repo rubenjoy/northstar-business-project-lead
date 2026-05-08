@@ -6,6 +6,7 @@ from .db import get_db, engine, Base
 from .models import Ticket
 from .schemas import TicketRead
 from .service import get_tickets, get_ticket
+from .route_async import router
 
 Base.metadata.create_all(bind=engine)
 
@@ -25,3 +26,5 @@ def read_ticket(ticket_id: int, db: Session = Depends(get_db)):
     if not ticket:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket not found")
     return ticket
+
+app.include_router(router, prefix="/async")
